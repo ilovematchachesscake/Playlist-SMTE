@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ขอเพลง & คิวคาราโอเกะ (Real-time)</title>
+  <title>Playlist 501 (Real-time)</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -239,12 +239,12 @@
 
     <!-- หน้า 1: ขอเพลง -->
     <div id="viewRequest" class="card form-card">
-      <h2>ขอเพลงเข้าคิว</h2>
+      <h2>Playlist SMTE</h2>
       <p class="sub">ส่งแล้วเข้าคิวแบบ Real-time ทันที</p>
 
       <form onsubmit="handleSubmit(event)">
         <label class="field-label" for="songInput">ชื่อเพลง</label>
-        <input type="text" id="songInput" placeholder="เช่น Love option" required />
+        <input type="text" id="songInput" placeholder="ใส่ชื่อเพลงจ้า" required />
 
         <label class="check-row">
           <input type="checkbox" id="karaokeCheck" onchange="toggleSingerBox()" />
@@ -264,7 +264,7 @@
     <!-- หน้า 2: คิวเพลง -->
     <div id="viewQueue" class="card hidden">
       <div class="top-bar">
-        <h2>คิวเพลงทั้งหมด</h2>
+        <h2>All Playlist(Queue)</h2>
         <span class="live-pill"><span class="dot"></span> Real-time</span>
       </div>
 
