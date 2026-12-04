@@ -168,16 +168,6 @@
       font-size: 12px;
       font-weight: 600;
     }
-    .btn-done {
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
     .empty {
       text-align: center;
       color: #64748b;
@@ -185,6 +175,58 @@
     }
     .hidden {
       display: none;
+    }
+
+    /* แถวที่ร้องเสร็จแล้ว: ไม่หายไป แต่สีจางลงและขีดฆ่าชื่อเพลง */
+    tr.done-row {
+      opacity: 0.55;
+      background-color: #f8fafc;
+    }
+    tr.done-row .song-title {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+
+    /* กลุ่มปุ่มจัดการคิว */
+    .action-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn-check {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn-check:hover {
+      border-color: #16a34a;
+      color: #16a34a;
+    }
+    .btn-check.checked {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .btn-delete {
+      padding: 6px 10px;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      background: #fef2f2;
+      color: #dc2626;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn-delete:hover {
+      background: #dc2626;
+      color: #ffffff;
     }
   </style>
 </head>
@@ -250,10 +292,10 @@
       ref,
       push,
       onValue,
-      update
+      update,
+      remove
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    // แทนที่ข้อมูลนี้ด้วย firebaseConfig จากโปรเจกต์ Firebase ของเรา
     const firebaseConfig = {
       apiKey: "AIzaSyA1TKAkohGl_-uT_RjqcGlrSDjZZiqoSqo",
       authDomain: "playlist-501.firebaseapp.com",
@@ -329,37 +371,78 @@
       }
     };
 
-    window.markDone = async function(id) {
-      await update(ref(db, `songQueue/${id}`), { status: "เสร็จแล้ว" });
+    // สลับสถานะ "รอร้อง" <-> "เสร็จแล้ว" โดยไม่ลบข้อมูลออกจากคิว
+    window.toggleDone = async function(id, isCurrentlyDone) {
+      try {
+        await update(ref(db, `songQueue/${id}`), {
+          status: isCurrentlyDone ? "รอร้อง" : "เสร็จแล้ว"
+        });
+      } catch (err) {
+        alert("อัปเดตสถานะไม่สำเร็จ: " + (err.message || err));
+      }
+    };
+
+    // ลบเพลงออกจากคิวจริง ๆ
+    window.deleteSong = async function(id, songName) {
+      if (!confirm(`ต้องการลบเพลง "${songName}" ออกจากคิวใช่ไหม?`)) return;
+      try {
+        await remove(ref(db, `songQueue/${id}`));
+      } catch (err) {
+        alert("ลบเพลงไม่สำเร็จ: " + (err.message || err));
+      }
     };
 
     onValue(queueRef, (snapshot) => {
       const val = snapshot.val() || {};
-      const items = Object.entries(val)
+      const allItems = Object.entries(val)
         .map(([id, data]) => ({ id, ...data }))
-        .filter((item) => item.status !== "เสร็จแล้ว")
         .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-      document.getElementById("queueCount").textContent = items.length;
+      // นับเฉพาะเพลงที่ยัง "รอร้อง" ตรงปุ่มแท็บด้านบน
+      const remainingCount = allItems.filter((item) => item.status !== "เสร็จแล้ว").length;
+      document.getElementById("queueCount").textContent = remainingCount;
+
       const tbody = document.getElementById("queueBody");
 
-      if (!items.length) {
+      if (!allItems.length) {
         tbody.innerHTML = '<tr><td colspan="5" class="empty">ยังไม่มีคิวเพลงในตอนนี้</td></tr>';
         return;
       }
 
-      tbody.innerHTML = items.map((item, idx) => {
+      tbody.innerHTML = allItems.map((item, idx) => {
+        const isDone = item.status === "เสร็จแล้ว";
         const badge = item.type === "คาราโอเกะ"
           ? '<span class="badge-karaoke">คาราโอเกะ</span>'
           : '<span class="badge-listen">ฟังเฉย ๆ</span>';
 
+        const safeSongArg = escapeHtml(item.song).replace(/'/g, "&#39;");
+
         return `
-          <tr>
+          <tr class="${isDone ? "done-row" : ""}">
             <td>${idx + 1}</td>
-            <td><strong>${escapeHtml(item.song)}</strong></td>
+            <td><strong class="song-title">${escapeHtml(item.song)}</strong></td>
             <td>${badge}</td>
             <td>${escapeHtml(item.singer)}</td>
-            <td><button class="btn-done" onclick="markDone('${item.id}')">ร้องแล้ว</button></td>
+            <td>
+              <div class="action-group">
+                <button
+                  type="button"
+                  class="btn-check ${isDone ? "checked" : ""}"
+                  onclick="toggleDone('${item.id}', ${isDone})"
+                  title="${isDone ? "คลิกเพื่อยกเลิกสถานะร้องแล้ว" : "ติ๊กว่าร้องแล้ว"}"
+                >
+                  ${isDone ? "✓ ร้องแล้ว" : "✓"}
+                </button>
+                <button
+                  type="button"
+                  class="btn-delete"
+                  onclick="deleteSong('${item.id}', '${safeSongArg}')"
+                  title="ลบเพลงออกจากคิว"
+                >
+                  ลบ
+                </button>
+              </div>
+            </td>
           </tr>
         `;
       }).join("");
