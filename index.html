@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ขอเพลง & คิวคาราโอเกะ (Real-time)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      color: #0f172a;
+    }
+    .container {
+      width: 100%;
+      max-width: 780px;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .form-card {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+    .sub {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: #64748b;
+    }
+    label.field-label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #334155;
+    }
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    .check-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #singerBox {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+    }
+    .primary-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+    .err-msg {
+      margin-top: 10px;
+      color: #dc2626;
+      font-size: 14px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #166534;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 14px;
+    }
+    .badge-karaoke {
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-listen {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-done {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .empty {
+      text-align: center;
+      color: #64748b;
+      padding: 28px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-tabs">
+      <button id="tabRequest" class="tab-btn active" onclick="switchView('request')">ขอเพลง</button>
+      <button id="tabQueue" class="tab-btn" onclick="switchView('queue')">คิวเพลงทั้งหมด (<span id="queueCount">0</span>)</button>
+    </div>
+
+    <!-- หน้า 1: ขอเพลง -->
+    <div id="viewRequest" class="card form-card">
+      <h2>ขอเพลงเข้าคิว</h2>
+      <p class="sub">ส่งแล้วเข้าคิวแบบ Real-time ทันที</p>
+
+      <form onsubmit="handleSubmit(event)">
+        <label class="field-label" for="songInput">ชื่อเพลง</label>
+        <input type="text" id="songInput" placeholder="เช่น Love option" required />
+
+        <label class="check-row">
+          <input type="checkbox" id="karaokeCheck" onchange="toggleSingerBox()" />
+          ร้องคาราโอเกะไหม
+        </label>
+
+        <div id="singerBox">
+          <label class="field-label" for="singerInput" style="margin-top:0;">ชื่อคนร้อง</label>
+          <input type="text" id="singerInput" placeholder="ระบุชื่อคนร้อง" />
+        </div>
+
+        <button type="submit" id="submitBtn" class="primary-btn">ส่งเข้าคิวเพลง</button>
+        <div id="errBox" class="err-msg"></div>
+      </form>
+    </div>
+
+    <!-- หน้า 2: คิวเพลง -->
+    <div id="viewQueue" class="card hidden">
+      <div class="top-bar">
+        <h2>คิวเพลงทั้งหมด</h2>
+        <span class="live-pill"><span class="dot"></span> Real-time</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ลำดับ</th>
+            <th>ชื่อเพลง</th>
+            <th>โหมด</th>
+            <th>คนร้อง</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="queueBody">
+          <tr><td colspan="5" class="empty">กำลังเชื่อมต่อคิวเพลง...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      push,
+      onValue,
+      update
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    // แทนที่ข้อมูลนี้ด้วย firebaseConfig จากโปรเจกต์ Firebase ของเรา
+    const firebaseConfig = {
+      apiKey: "AIzaSyA1TKAkohGl_-uT_RjqcGlrSDjZZiqoSqo",
+      authDomain: "playlist-501.firebaseapp.com",
+      databaseURL: "https://playlist-501-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "playlist-501",
+      storageBucket: "playlist-501.firebasestorage.app",
+      messagingSenderId: "919296515857",
+      appId: "1:919296515857:web:2cca0c6a0807342bc136b0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const queueRef = ref(db, "songQueue");
+
+    window.switchView = function(view) {
+      const isRequest = view === "request";
+      document.getElementById("viewRequest").classList.toggle("hidden", !isRequest);
+      document.getElementById("viewQueue").classList.toggle("hidden", isRequest);
+      document.getElementById("tabRequest").classList.toggle("active", isRequest);
+      document.getElementById("tabQueue").classList.toggle("active", !isRequest);
+    };
+
+    window.toggleSingerBox = function() {
+      const checked = document.getElementById("karaokeCheck").checked;
+      const box = document.getElementById("singerBox");
+      const singerInput = document.getElementById("singerInput");
+      box.style.display = checked ? "block" : "none";
+      singerInput.required = checked;
+      if (!checked) singerInput.value = "";
+    };
+
+    window.handleSubmit = async function(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("errBox");
+      const btn = document.getElementById("submitBtn");
+      errBox.textContent = "";
+
+      const song = document.getElementById("songInput").value.trim();
+      const isKaraoke = document.getElementById("karaokeCheck").checked;
+      const singer = isKaraoke ? document.getElementById("singerInput").value.trim() : "-";
+
+      if (!song) {
+        errBox.textContent = "กรุณากรอกชื่อเพลงก่อนส่งครับ";
+        return;
+      }
+      if (isKaraoke && !singer) {
+        errBox.textContent = "กรุณากรอกชื่อคนร้องครับ";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "กำลังส่ง...";
+
+      try {
+        await push(queueRef, {
+          song,
+          type: isKaraoke ? "คาราโอเกะ" : "ฟังเฉย ๆ",
+          singer,
+          status: "รอร้อง",
+          createdAt: Date.now()
+        });
+
+        document.getElementById("songInput").value = "";
+        document.getElementById("karaokeCheck").checked = false;
+        document.getElementById("singerInput").value = "";
+        window.toggleSingerBox();
+        window.switchView("queue");
+      } catch (err) {
+        errBox.textContent = "ส่งไม่สำเร็จ: " + (err.message || err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ส่งเข้าคิวเพลง";
+      }
+    };
+
+    window.markDone = async function(id) {
+      await update(ref(db, `songQueue/${id}`), { status: "เสร็จแล้ว" });
+    };
+
+    onValue(queueRef, (snapshot) => {
+      const val = snapshot.val() || {};
+      const items = Object.entries(val)
+        .map(([id, data]) => ({ id, ...data }))
+        .filter((item) => item.status !== "เสร็จแล้ว")
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      document.getElementById("queueCount").textContent = items.length;
+      const tbody = document.getElementById("queueBody");
+
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">ยังไม่มีคิวเพลงในตอนนี้</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map((item, idx) => {
+        const badge = item.type === "คาราโอเกะ"
+          ? '<span class="badge-karaoke">คาราโอเกะ</span>'
+          : '<span class="badge-listen">ฟังเฉย ๆ</span>';
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(item.song)}</strong></td>
+            <td>${badge}</td>
+            <td>${escapeHtml(item.singer)}</td>
+            <td><button class="btn-done" onclick="markDone('${item.id}')">ร้องแล้ว</button></td>
+          </tr>
+        `;
+      }).join("");
+    }, (err) => {
+      document.getElementById("queueBody").innerHTML =
+        `<tr><td colspan="5" class="empty">อ่านข้อมูลไม่ได้: ${escapeHtml(err.message)}</td></tr>`;
+    });
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
