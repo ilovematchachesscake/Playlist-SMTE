@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Playlist 501 (Real-time)</title>
+  <title>ขอเพลง & คิวคาราโอเกะ (Real-time)</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -13,15 +13,23 @@
       display: flex;
       justify-content: center;
       color: #0f172a;
+      transition: background 0.2s, color 0.2s;
     }
     .container {
       width: 100%;
       max-width: 780px;
     }
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
     .nav-tabs {
       display: flex;
       gap: 10px;
-      margin-bottom: 16px;
     }
     .tab-btn {
       padding: 10px 16px;
@@ -37,11 +45,25 @@
       color: #fff;
       border-color: #2563eb;
     }
+    .theme-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .theme-btn:hover {
+      background: #f8fafc;
+    }
     .card {
       background: #fff;
       padding: 24px;
       border-radius: 14px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      transition: background 0.2s, box-shadow 0.2s;
     }
     .form-card {
       max-width: 460px;
@@ -70,6 +92,8 @@
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 15px;
+      background: #fff;
+      color: #0f172a;
     }
     input[type="text"]:focus {
       outline: none;
@@ -228,23 +252,129 @@
       background: #dc2626;
       color: #ffffff;
     }
+
+    /* ================= โหมดมืด (Dark Mode) ================= */
+    body.dark {
+      background: #0b1120;
+      color: #f1f5f9;
+    }
+    body.dark .tab-btn,
+    body.dark .theme-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    body.dark .theme-btn:hover {
+      background: #334155;
+    }
+    body.dark .tab-btn.active {
+      background: #3b82f6;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+    body.dark .card {
+      background: #111827;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    body.dark .sub,
+    body.dark .empty {
+      color: #94a3b8;
+    }
+    body.dark label.field-label {
+      color: #cbd5e1;
+    }
+    body.dark input[type="text"] {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    body.dark input[type="text"]:focus {
+      border-color: #60a5fa;
+    }
+    body.dark #singerBox {
+      background: #1e293b;
+      border-color: #475569;
+    }
+    body.dark .primary-btn {
+      background: #3b82f6;
+    }
+    body.dark .primary-btn:disabled {
+      background: #1d4ed8;
+      opacity: 0.55;
+    }
+    body.dark .err-msg {
+      color: #f87171;
+    }
+    body.dark .live-pill {
+      background: #064e3b;
+      color: #6ee7b7;
+    }
+    body.dark th,
+    body.dark td {
+      border-bottom-color: #1f2937;
+    }
+    body.dark th {
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    body.dark .badge-karaoke {
+      background: #1e3a8a;
+      color: #93c5fd;
+    }
+    body.dark .badge-listen {
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    body.dark tr.done-row {
+      background-color: #0f172a;
+      opacity: 0.55;
+    }
+    body.dark tr.done-row .song-title {
+      color: #94a3b8;
+    }
+    body.dark .btn-check {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    body.dark .btn-check:hover {
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+    body.dark .btn-check.checked {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    body.dark .btn-delete {
+      background: #450a0a;
+      color: #fca5a5;
+      border-color: #7f1d1d;
+    }
+    body.dark .btn-delete:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="nav-tabs">
-      <button id="tabRequest" class="tab-btn active" onclick="switchView('request')">ขอเพลง</button>
-      <button id="tabQueue" class="tab-btn" onclick="switchView('queue')">คิวเพลงทั้งหมด (<span id="queueCount">0</span>)</button>
+    <div class="top-nav">
+      <div class="nav-tabs">
+        <button id="tabRequest" class="tab-btn active" onclick="switchView('request')">ขอเพลง</button>
+        <button id="tabQueue" class="tab-btn" onclick="switchView('queue')">คิวเพลงทั้งหมด (<span id="queueCount">0</span>)</button>
+      </div>
+      <button id="themeBtn" type="button" class="theme-btn" onclick="toggleTheme()">🌙 โหมดมืด</button>
     </div>
 
     <!-- หน้า 1: ขอเพลง -->
     <div id="viewRequest" class="card form-card">
-      <h2>Playlist SMTE</h2>
+      <h2>ขอเพลงเข้าคิว</h2>
       <p class="sub">ส่งแล้วเข้าคิวแบบ Real-time ทันที</p>
 
       <form onsubmit="handleSubmit(event)">
         <label class="field-label" for="songInput">ชื่อเพลง</label>
-        <input type="text" id="songInput" placeholder="ใส่ชื่อเพลงจ้า" required />
+        <input type="text" id="songInput" placeholder="เช่น Love option" required />
 
         <label class="check-row">
           <input type="checkbox" id="karaokeCheck" onchange="toggleSingerBox()" />
@@ -264,7 +394,7 @@
     <!-- หน้า 2: คิวเพลง -->
     <div id="viewQueue" class="card hidden">
       <div class="top-bar">
-        <h2>All Playlist(Queue)</h2>
+        <h2>คิวเพลงทั้งหมด</h2>
         <span class="live-pill"><span class="dot"></span> Real-time</span>
       </div>
 
@@ -309,6 +439,23 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const queueRef = ref(db, "songQueue");
+
+    // โหลดโหมดธีมที่เคยเลือกไว้
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      const btn = document.getElementById("themeBtn");
+      if (btn) {
+        btn.textContent = isDark ? "☀️ โหมดสว่าง" : "🌙 โหมดมืด";
+      }
+    }
+
+    window.toggleTheme = function() {
+      const nextDark = !document.body.classList.contains("dark");
+      localStorage.setItem("karaoke_dark_mode", nextDark ? "1" : "0");
+      applyTheme(nextDark);
+    };
+
+    applyTheme(localStorage.getItem("karaoke_dark_mode") === "1");
 
     window.switchView = function(view) {
       const isRequest = view === "request";
@@ -398,7 +545,6 @@
         .map(([id, data]) => ({ id, ...data }))
         .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-      // นับเฉพาะเพลงที่ยัง "รอร้อง" ตรงปุ่มแท็บด้านบน
       const remainingCount = allItems.filter((item) => item.status !== "เสร็จแล้ว").length;
       document.getElementById("queueCount").textContent = remainingCount;
 
