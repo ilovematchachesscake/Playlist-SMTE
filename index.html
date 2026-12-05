@@ -17,7 +17,7 @@
     }
     .container {
       width: 100%;
-      max-width: 780px;
+      max-width: 860px;
     }
     .top-nav {
       display: flex;
@@ -27,36 +27,34 @@
       flex-wrap: wrap;
       margin-bottom: 16px;
     }
-    .nav-tabs {
+    .nav-tabs, .top-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .tab-btn {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #334155;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: #2563eb;
-      color: #fff;
-      border-color: #2563eb;
-    }
-    .theme-btn {
+    .tab-btn, .theme-btn, .admin-toggle-btn {
       padding: 10px 14px;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
       background: #fff;
       color: #334155;
       font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
       transition: 0.15s;
     }
-    .theme-btn:hover {
+    .tab-btn:hover, .theme-btn:hover, .admin-toggle-btn:hover {
       background: #f8fafc;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .admin-toggle-btn.active {
+      background: #7c3aed;
+      color: #fff;
+      border-color: #7c3aed;
     }
     .card {
       background: #fff;
@@ -85,7 +83,7 @@
       font-weight: 600;
       color: #334155;
     }
-    input[type="text"] {
+    input[type="text"], input[type="password"] {
       width: 100%;
       box-sizing: border-box;
       padding: 11px 12px;
@@ -95,7 +93,7 @@
       background: #fff;
       color: #0f172a;
     }
-    input[type="text"]:focus {
+    input[type="text"]:focus, input[type="password"]:focus {
       outline: none;
       border-color: #2563eb;
     }
@@ -161,20 +159,84 @@
       border-radius: 50%;
       background: #16a34a;
     }
+
+    /* แถบเครื่องมือ Admin */
+    .admin-toolbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+    }
+    .admin-toolbar.show {
+      display: flex;
+    }
+    .admin-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6d28d9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .admin-bulk-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-bulk-delete {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #fca5a5;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-bulk-delete:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-clear-all {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-clear-all:hover {
+      background: #b91c1c;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
+      margin-top: 6px;
     }
     th, td {
       padding: 12px 10px;
       border-bottom: 1px solid #e2e8f0;
       text-align: left;
+      vertical-align: middle;
     }
     th {
       background: #f8fafc;
       color: #475569;
       font-size: 14px;
+      white-space: nowrap;
     }
     .badge-karaoke {
       background: #dbeafe;
@@ -183,6 +245,7 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .badge-listen {
       background: #f1f5f9;
@@ -191,6 +254,7 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .empty {
       text-align: center;
@@ -198,10 +262,10 @@
       padding: 28px;
     }
     .hidden {
-      display: none;
+      display: none !important;
     }
 
-    /* แถวที่ร้องเสร็จแล้ว: ไม่หายไป แต่สีจางลงและขีดฆ่าชื่อเพลง */
+    /* แถวที่ร้องเสร็จแล้ว */
     tr.done-row {
       opacity: 0.55;
       background-color: #f8fafc;
@@ -211,11 +275,55 @@
       color: #64748b;
     }
 
+    /* สไตล์ขณะลากเลื่อนลำดับ */
+    tr.dragging {
+      opacity: 0.4;
+      background: #ede9fe !important;
+    }
+    tr.drag-over-top td {
+      border-top: 2px solid #7c3aed !important;
+    }
+    tr.drag-over-bottom td {
+      border-bottom: 2px solid #7c3aed !important;
+    }
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      border-radius: 6px;
+      color: #64748b;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+      background: #e2e8f0;
+    }
+
     /* กลุ่มปุ่มจัดการคิว */
     .action-group {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: nowrap;
+    }
+    .btn-move {
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn-move:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
     .btn-check {
       padding: 6px 10px;
@@ -226,6 +334,7 @@
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
+      white-space: nowrap;
       transition: 0.15s;
     }
     .btn-check:hover {
@@ -246,11 +355,59 @@
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
+      white-space: nowrap;
       transition: 0.15s;
     }
     .btn-delete:hover {
       background: #dc2626;
       color: #ffffff;
+    }
+
+    /* Modal กรอกรหัสผ่าน Admin */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      padding: 22px;
+      border-radius: 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn-cancel {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-confirm-admin {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #7c3aed;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     /* ================= โหมดมืด (Dark Mode) ================= */
@@ -259,12 +416,16 @@
       color: #f1f5f9;
     }
     body.dark .tab-btn,
-    body.dark .theme-btn {
+    body.dark .theme-btn,
+    body.dark .admin-toggle-btn,
+    body.dark .btn-cancel {
       background: #1e293b;
       color: #e2e8f0;
       border-color: #334155;
     }
-    body.dark .theme-btn:hover {
+    body.dark .tab-btn:hover,
+    body.dark .theme-btn:hover,
+    body.dark .admin-toggle-btn:hover {
       background: #334155;
     }
     body.dark .tab-btn.active {
@@ -272,7 +433,13 @@
       color: #ffffff;
       border-color: #3b82f6;
     }
-    body.dark .card {
+    body.dark .admin-toggle-btn.active {
+      background: #8b5cf6;
+      color: #ffffff;
+      border-color: #8b5cf6;
+    }
+    body.dark .card,
+    body.dark .modal-box {
       background: #111827;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
@@ -283,12 +450,14 @@
     body.dark label.field-label {
       color: #cbd5e1;
     }
-    body.dark input[type="text"] {
+    body.dark input[type="text"],
+    body.dark input[type="password"] {
       background: #1e293b;
       color: #f8fafc;
       border-color: #334155;
     }
-    body.dark input[type="text"]:focus {
+    body.dark input[type="text"]:focus,
+    body.dark input[type="password"]:focus {
       border-color: #60a5fa;
     }
     body.dark #singerBox {
@@ -298,16 +467,24 @@
     body.dark .primary-btn {
       background: #3b82f6;
     }
-    body.dark .primary-btn:disabled {
-      background: #1d4ed8;
-      opacity: 0.55;
-    }
     body.dark .err-msg {
       color: #f87171;
     }
     body.dark .live-pill {
       background: #064e3b;
       color: #6ee7b7;
+    }
+    body.dark .admin-toolbar {
+      background: #1e1b4b;
+      border-color: #3730a3;
+    }
+    body.dark .admin-badge {
+      color: #c4b5fd;
+    }
+    body.dark .btn-bulk-delete {
+      background: #450a0a;
+      border-color: #7f1d1d;
+      color: #fca5a5;
     }
     body.dark th,
     body.dark td {
@@ -327,11 +504,20 @@
     }
     body.dark tr.done-row {
       background-color: #0f172a;
-      opacity: 0.55;
     }
     body.dark tr.done-row .song-title {
       color: #94a3b8;
     }
+    body.dark tr.dragging {
+      background: #2e1065 !important;
+    }
+    body.dark .drag-handle {
+      color: #94a3b8;
+    }
+    body.dark .drag-handle:active {
+      background: #334155;
+    }
+    body.dark .btn-move,
     body.dark .btn-check {
       background: #1e293b;
       color: #e2e8f0;
@@ -364,7 +550,10 @@
         <button id="tabRequest" class="tab-btn active" onclick="switchView('request')">ขอเพลง</button>
         <button id="tabQueue" class="tab-btn" onclick="switchView('queue')">คิวเพลงทั้งหมด (<span id="queueCount">0</span>)</button>
       </div>
-      <button id="themeBtn" type="button" class="theme-btn" onclick="toggleTheme()">🌙 โหมดมืด</button>
+      <div class="top-actions">
+        <button id="adminToggleBtn" type="button" class="admin-toggle-btn" onclick="handleAdminButton()">🔒 โหมด Admin</button>
+        <button id="themeBtn" type="button" class="theme-btn" onclick="toggleTheme()">🌙 โหมดมืด</button>
+      </div>
     </div>
 
     <!-- หน้า 1: ขอเพลง -->
@@ -398,20 +587,51 @@
         <span class="live-pill"><span class="dot"></span> Real-time</span>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>ลำดับ</th>
-            <th>ชื่อเพลง</th>
-            <th>โหมด</th>
-            <th>คนร้อง</th>
-            <th>จัดการ</th>
-          </tr>
-        </thead>
-        <tbody id="queueBody">
-          <tr><td colspan="5" class="empty">กำลังเชื่อมต่อคิวเพลง...</td></tr>
-        </tbody>
-      </table>
+      <!-- แถบเครื่องมือ Admin (จะแสดงเมื่อใส่รหัสผ่านถูกต้อง) -->
+      <div id="adminToolbar" class="admin-toolbar">
+        <div class="admin-badge">🛡️ โหมด Admin เปิดใช้งาน (กดค้างที่ ⠿ หรือปุ่ม ▲▼ เพื่อเปลี่ยนลำดับ)</div>
+        <div class="admin-bulk-actions">
+          <button id="bulkDeleteBtn" type="button" class="btn-bulk-delete" onclick="deleteSelectedSongs()" disabled>
+            ลบที่เลือก (<span id="selectedCount">0</span>)
+          </button>
+          <button type="button" class="btn-clear-all" onclick="clearAllSongs()">
+            ล้างคิวทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="queueHeadRow">
+              <th>ลำดับ</th>
+              <th>ชื่อเพลง</th>
+              <th>โหมด</th>
+              <th>คนร้อง</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="queueBody">
+            <tr><td colspan="5" class="empty">กำลังเชื่อมต่อคิวเพลง...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างใส่รหัสผ่าน Admin -->
+  <div id="adminModal" class="modal-backdrop" onclick="if(event.target === this) closeAdminModal()">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;">เข้าสู่โหมด Admin</h3>
+      <p class="sub" style="margin-bottom:12px;">กรอกรหัสผ่านเพื่อจัดลำดับและลบคิวแบบกลุ่ม</p>
+      <form onsubmit="submitAdminPassword(event)">
+        <input type="password" id="adminPassInput" placeholder="กรอกรหัสผ่าน Admin" required />
+        <div id="adminPassErr" class="err-msg"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeAdminModal()">ยกเลิก</button>
+          <button type="submit" class="btn-confirm-admin">ยืนยัน</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -436,17 +656,27 @@
       appId: "1:919296515857:web:2cca0c6a0807342bc136b0"
     };
 
+    // ตั้งรหัสผ่าน Admin ที่บรรทัดนี้
+    const ADMIN_PASSWORD = "shut_up_bitch";
+
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const queueRef = ref(db, "songQueue");
 
-    // โหลดโหมดธีมที่เคยเลือกไว้
+    let isAdmin = sessionStorage.getItem("karaoke_admin") === "1";
+    let currentItems = [];
+    const selectedIds = new Set();
+
+    // ตัวแปรสำหรับลากวางเปลี่ยนลำดับ
+    let dragFromIndex = null;
+    let dragOverIndex = null;
+    let dragInsertAfter = false;
+
+    // โหมดมืด / สว่าง
     function applyTheme(isDark) {
       document.body.classList.toggle("dark", isDark);
       const btn = document.getElementById("themeBtn");
-      if (btn) {
-        btn.textContent = isDark ? "☀️ โหมดสว่าง" : "🌙 โหมดมืด";
-      }
+      if (btn) btn.textContent = isDark ? "☀️ โหมดสว่าง" : "🌙 โหมดมืด";
     }
 
     window.toggleTheme = function() {
@@ -454,8 +684,49 @@
       localStorage.setItem("karaoke_dark_mode", nextDark ? "1" : "0");
       applyTheme(nextDark);
     };
-
     applyTheme(localStorage.getItem("karaoke_dark_mode") === "1");
+
+    // ระบบ Admin
+    function syncAdminUI() {
+      const btn = document.getElementById("adminToggleBtn");
+      const toolbar = document.getElementById("adminToolbar");
+      btn.textContent = isAdmin ? "🔓 ออกจาก Admin" : "🔒 โหมด Admin";
+      btn.classList.toggle("active", isAdmin);
+      toolbar.classList.toggle("show", isAdmin);
+      if (!isAdmin) selectedIds.clear();
+      renderQueue();
+    }
+
+    window.handleAdminButton = function() {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem("karaoke_admin");
+        syncAdminUI();
+        return;
+      }
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminPassErr").textContent = "";
+      document.getElementById("adminModal").classList.add("show");
+      setTimeout(() => document.getElementById("adminPassInput").focus(), 50);
+    };
+
+    window.closeAdminModal = function() {
+      document.getElementById("adminModal").classList.remove("show");
+    };
+
+    window.submitAdminPassword = function(e) {
+      e.preventDefault();
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === ADMIN_PASSWORD) {
+        isAdmin = true;
+        sessionStorage.setItem("karaoke_admin", "1");
+        window.closeAdminModal();
+        window.switchView("queue");
+        syncAdminUI();
+      } else {
+        document.getElementById("adminPassErr").textContent = "รหัสผ่านไม่ถูกต้อง";
+      }
+    };
 
     window.switchView = function(view) {
       const isRequest = view === "request";
@@ -497,12 +768,15 @@
       btn.textContent = "กำลังส่ง...";
 
       try {
+        const now = Date.now();
+        const maxOrder = currentItems.reduce((max, item) => Math.max(max, Number(item.order ?? item.createdAt ?? 0)), 0);
         await push(queueRef, {
           song,
           type: isKaraoke ? "คาราโอเกะ" : "ฟังเฉย ๆ",
           singer,
           status: "รอร้อง",
-          createdAt: Date.now()
+          createdAt: now,
+          order: Math.max(now, maxOrder + 1000)
         });
 
         document.getElementById("songInput").value = "";
@@ -518,7 +792,7 @@
       }
     };
 
-    // สลับสถานะ "รอร้อง" <-> "เสร็จแล้ว" โดยไม่ลบข้อมูลออกจากคิว
+    // ติ๊กถูกสถานะ (ทุกคนกดได้)
     window.toggleDone = async function(id, isCurrentlyDone) {
       try {
         await update(ref(db, `songQueue/${id}`), {
@@ -529,48 +803,268 @@
       }
     };
 
-    // ลบเพลงออกจากคิวจริง ๆ
+    // ลบทีละเพลง (ทุกคนกดได้)
     window.deleteSong = async function(id, songName) {
       if (!confirm(`ต้องการลบเพลง "${songName}" ออกจากคิวใช่ไหม?`)) return;
       try {
+        selectedIds.delete(id);
         await remove(ref(db, `songQueue/${id}`));
       } catch (err) {
         alert("ลบเพลงไม่สำเร็จ: " + (err.message || err));
       }
     };
 
-    onValue(queueRef, (snapshot) => {
-      const val = snapshot.val() || {};
-      const allItems = Object.entries(val)
-        .map(([id, data]) => ({ id, ...data }))
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    // บันทึกลำดับใหม่ทั้งหมดลง Firebase
+    async function persistNewOrder(orderedList) {
+      const updates = {};
+      orderedList.forEach((item, index) => {
+        updates[`${item.id}/order`] = (index + 1) * 1000;
+      });
+      await update(queueRef, updates);
+    }
 
-      const remainingCount = allItems.filter((item) => item.status !== "เสร็จแล้ว").length;
-      document.getElementById("queueCount").textContent = remainingCount;
+    // กดปุ่มเลื่อนขึ้น/ลง (Admin)
+    window.moveSong = async function(index, direction) {
+      if (!isAdmin) return;
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= currentItems.length) return;
 
+      const copy = [...currentItems];
+      const [moved] = copy.splice(index, 1);
+      copy.splice(targetIndex, 0, moved);
+
+      try {
+        await persistNewOrder(copy);
+      } catch (err) {
+        alert("เปลี่ยนลำดับไม่สำเร็จ: " + (err.message || err));
+      }
+    };
+
+    // เลือกหลายรายการเพื่อลบ (Admin)
+    window.toggleSelectRow = function(id, checked) {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      updateBulkButtons();
+    };
+
+    window.toggleSelectAll = function(checked) {
+      selectedIds.clear();
+      if (checked) {
+        currentItems.forEach((item) => selectedIds.add(item.id));
+      }
+      renderQueue();
+    };
+
+    function updateBulkButtons() {
+      const countEl = document.getElementById("selectedCount");
+      const btn = document.getElementById("bulkDeleteBtn");
+      if (countEl) countEl.textContent = selectedIds.size;
+      if (btn) btn.disabled = selectedIds.size === 0;
+    }
+
+    window.deleteSelectedSongs = async function() {
+      if (!isAdmin || selectedIds.size === 0) return;
+      if (!confirm(`ต้องการลบเพลงที่เลือกทั้งหมด ${selectedIds.size} เพลงใช่ไหม?`)) return;
+
+      const updates = {};
+      selectedIds.forEach((id) => {
+        updates[id] = null;
+      });
+
+      try {
+        await update(queueRef, updates);
+        selectedIds.clear();
+        updateBulkButtons();
+      } catch (err) {
+        alert("ลบรายการที่เลือกไม่สำเร็จ: " + (err.message || err));
+      }
+    };
+
+    window.clearAllSongs = async function() {
+      if (!isAdmin || currentItems.length === 0) return;
+      if (!confirm(`⚠️ ยืนยันล้างคิวเพลงทั้งหมด (${currentItems.length} เพลง) ใช่ไหม?\nข้อมูลทั้งหมดจะหายถาวร`)) return;
+
+      try {
+        await remove(queueRef);
+        selectedIds.clear();
+        updateBulkButtons();
+      } catch (err) {
+        alert("ล้างคิวทั้งหมดไม่สำเร็จ: " + (err.message || err));
+      }
+    };
+
+    // จัดการลากวาง (Drag & Drop ทั้งเมาส์และนิ้วสัมผัส)
+    function clearDragIndicators() {
+      document.querySelectorAll("#queueBody tr").forEach((tr) => {
+        tr.classList.remove("dragging", "drag-over-top", "drag-over-bottom");
+      });
+    }
+
+    async function commitDragReorder() {
+      if (dragFromIndex === null || dragOverIndex === null) return;
+      let targetIndex = dragInsertAfter ? dragOverIndex + 1 : dragOverIndex;
+      if (dragFromIndex < targetIndex) targetIndex -= 1;
+
+      if (targetIndex !== dragFromIndex && targetIndex >= 0 && targetIndex < currentItems.length) {
+        const copy = [...currentItems];
+        const [moved] = copy.splice(dragFromIndex, 1);
+        copy.splice(targetIndex, 0, moved);
+        try {
+          await persistNewOrder(copy);
+        } catch (err) {
+          alert("บันทึกลำดับใหม่ไม่สำเร็จ: " + (err.message || err));
+        }
+      }
+      dragFromIndex = null;
+      dragOverIndex = null;
+      clearDragIndicators();
+    }
+
+    function attachDragEvents() {
+      if (!isAdmin) return;
+      const rows = Array.from(document.querySelectorAll("#queueBody tr[data-index]"));
+
+      rows.forEach((row) => {
+        const idx = Number(row.dataset.index);
+        const handle = row.querySelector(".drag-handle");
+
+        // รองรับการลากด้วยเมาส์ (HTML5 Drag & Drop)
+        row.addEventListener("dragstart", (e) => {
+          dragFromIndex = idx;
+          row.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", String(idx));
+          }
+        });
+
+        row.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (dragFromIndex === null || dragFromIndex === idx) return;
+          const rect = row.getBoundingClientRect();
+          const isAfter = (e.clientY - rect.top) > rect.height / 2;
+          clearDragIndicators();
+          rows[dragFromIndex]?.classList.add("dragging");
+          row.classList.add(isAfter ? "drag-over-bottom" : "drag-over-top");
+          dragOverIndex = idx;
+          dragInsertAfter = isAfter;
+        });
+
+        row.addEventListener("drop", async (e) => {
+          e.preventDefault();
+          await commitDragReorder();
+        });
+
+        row.addEventListener("dragend", () => {
+          dragFromIndex = null;
+          dragOverIndex = null;
+          clearDragIndicators();
+        });
+
+        // รองรับการกดค้างลากบนหน้าจอมือถือ/แท็บเล็ต (Touch Events)
+        if (handle) {
+          handle.addEventListener("touchstart", () => {
+            dragFromIndex = idx;
+            row.classList.add("dragging");
+          }, { passive: true });
+
+          handle.addEventListener("touchmove", (e) => {
+            if (dragFromIndex === null) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const el = document.elementFromPoint(touch.clientX, touch.clientY);
+            const targetRow = el ? el.closest("tr[data-index]") : null;
+            if (!targetRow) return;
+            const targetIdx = Number(targetRow.dataset.index);
+            if (targetIdx === dragFromIndex) return;
+
+            const rect = targetRow.getBoundingClientRect();
+            const isAfter = (touch.clientY - rect.top) > rect.height / 2;
+            clearDragIndicators();
+            rows[dragFromIndex]?.classList.add("dragging");
+            targetRow.classList.add(isAfter ? "drag-over-bottom" : "drag-over-top");
+            dragOverIndex = targetIdx;
+            dragInsertAfter = isAfter;
+          }, { passive: false });
+
+          handle.addEventListener("touchend", async () => {
+            await commitDragReorder();
+          });
+        }
+      });
+    }
+
+    function renderQueue() {
+      const headRow = document.getElementById("queueHeadRow");
       const tbody = document.getElementById("queueBody");
 
-      if (!allItems.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">ยังไม่มีคิวเพลงในตอนนี้</td></tr>';
+      // ล้าง id ที่ถูกลบไปแล้วออกจากชุดที่เลือก
+      const validIds = new Set(currentItems.map((i) => i.id));
+      for (const id of Array.from(selectedIds)) {
+        if (!validIds.has(id)) selectedIds.delete(id);
+      }
+      updateBulkButtons();
+
+      const allChecked = currentItems.length > 0 && currentItems.every((i) => selectedIds.has(i.id));
+
+      headRow.innerHTML = isAdmin
+        ? `
+          <th style="width:36px;"><input type="checkbox" ${allChecked ? "checked" : ""} onchange="toggleSelectAll(this.checked)" title="เลือกทั้งหมด" /></th>
+          <th style="width:42px;">ย้าย</th>
+          <th>ลำดับ</th>
+          <th>ชื่อเพลง</th>
+          <th>โหมด</th>
+          <th>คนร้อง</th>
+          <th>จัดการ</th>
+        `
+        : `
+          <th>ลำดับ</th>
+          <th>ชื่อเพลง</th>
+          <th>โหมด</th>
+          <th>คนร้อง</th>
+          <th>จัดการ</th>
+        `;
+
+      const colCount = isAdmin ? 7 : 5;
+
+      if (!currentItems.length) {
+        tbody.innerHTML = `<tr><td colspan="${colCount}" class="empty">ยังไม่มีคิวเพลงในตอนนี้</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = allItems.map((item, idx) => {
+      tbody.innerHTML = currentItems.map((item, idx) => {
         const isDone = item.status === "เสร็จแล้ว";
         const badge = item.type === "คาราโอเกะ"
           ? '<span class="badge-karaoke">คาราโอเกะ</span>'
           : '<span class="badge-listen">ฟังเฉย ๆ</span>';
 
         const safeSongArg = escapeHtml(item.song).replace(/'/g, "&#39;");
+        const isChecked = selectedIds.has(item.id);
+
+        const adminPrefixCols = isAdmin
+          ? `
+            <td><input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleSelectRow('${item.id}', this.checked)" /></td>
+            <td><span class="drag-handle" title="กดค้างแล้วลากเพื่อย้ายลำดับ">⠿</span></td>
+          `
+          : "";
+
+        const adminMoveBtns = isAdmin
+          ? `
+            <button type="button" class="btn-move" onclick="moveSong(${idx}, -1)" ${idx === 0 ? "disabled" : ""} title="เลื่อนขึ้น">▲</button>
+            <button type="button" class="btn-move" onclick="moveSong(${idx}, 1)" ${idx === currentItems.length - 1 ? "disabled" : ""} title="เลื่อนลง">▼</button>
+          `
+          : "";
 
         return `
-          <tr class="${isDone ? "done-row" : ""}">
+          <tr class="${isDone ? "done-row" : ""}" data-index="${idx}" ${isAdmin ? 'draggable="true"' : ""}>
+            ${adminPrefixCols}
             <td>${idx + 1}</td>
             <td><strong class="song-title">${escapeHtml(item.song)}</strong></td>
             <td>${badge}</td>
             <td>${escapeHtml(item.singer)}</td>
             <td>
               <div class="action-group">
+                ${adminMoveBtns}
                 <button
                   type="button"
                   class="btn-check ${isDone ? "checked" : ""}"
@@ -592,9 +1086,29 @@
           </tr>
         `;
       }).join("");
+
+      attachDragEvents();
+    }
+
+    onValue(queueRef, (snapshot) => {
+      const val = snapshot.val() || {};
+      currentItems = Object.entries(val)
+        .map(([id, data]) => ({ id, ...data }))
+        .sort((a, b) => {
+          const orderA = a.order ?? a.createdAt ?? 0;
+          const orderB = b.order ?? b.createdAt ?? 0;
+          if (orderA !== orderB) return orderA - orderB;
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+
+      const remainingCount = currentItems.filter((item) => item.status !== "เสร็จแล้ว").length;
+      document.getElementById("queueCount").textContent = remainingCount;
+
+      renderQueue();
     }, (err) => {
+      const colCount = isAdmin ? 7 : 5;
       document.getElementById("queueBody").innerHTML =
-        `<tr><td colspan="5" class="empty">อ่านข้อมูลไม่ได้: ${escapeHtml(err.message)}</td></tr>`;
+        `<tr><td colspan="${colCount}" class="empty">อ่านข้อมูลไม่ได้: ${escapeHtml(err.message)}</td></tr>`;
     });
 
     function escapeHtml(str) {
@@ -602,6 +1116,9 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
+
+    // ซิงก์สถานะ Admin ตอนเปิดหน้าเว็บครั้งแรก
+    syncAdminUI();
   </script>
 </body>
 </html>
