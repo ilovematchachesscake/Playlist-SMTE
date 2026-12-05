@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ขอเพลง & คิวคาราโอเกะ (Real-time)</title>
+  <title>Playlist 501</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -547,23 +547,23 @@
   <div class="container">
     <div class="top-nav">
       <div class="nav-tabs">
-        <button id="tabRequest" class="tab-btn active" onclick="switchView('request')">ขอเพลง</button>
-        <button id="tabQueue" class="tab-btn" onclick="switchView('queue')">คิวเพลงทั้งหมด (<span id="queueCount">0</span>)</button>
+        <button id="tabRequest" class="tab-btn active" onclick="switchView('request')">Request a song</button>
+        <button id="tabQueue" class="tab-btn" onclick="switchView('queue')">Playlist (Queue) (<span id="queueCount">0</span>)</button>
       </div>
       <div class="top-actions">
-        <button id="adminToggleBtn" type="button" class="admin-toggle-btn" onclick="handleAdminButton()">🔒 โหมด Admin</button>
-        <button id="themeBtn" type="button" class="theme-btn" onclick="toggleTheme()">🌙 โหมดมืด</button>
+        <button id="adminToggleBtn" type="button" class="admin-toggle-btn" onclick="handleAdminButton()">🔒 Admin</button>
+        <button id="themeBtn" type="button" class="theme-btn" onclick="toggleTheme()">🌙 Dark moede</button>
       </div>
     </div>
 
     <!-- หน้า 1: ขอเพลง -->
     <div id="viewRequest" class="card form-card">
-      <h2>ขอเพลงเข้าคิว</h2>
-      <p class="sub">ส่งแล้วเข้าคิวแบบ Real-time ทันที</p>
+      <h2>Playlist SMTE</h2>
+      <p class="sub">ขอเพลงจ้า</p>
 
       <form onsubmit="handleSubmit(event)">
         <label class="field-label" for="songInput">ชื่อเพลง</label>
-        <input type="text" id="songInput" placeholder="เช่น Love option" required />
+        <input type="text" id="songInput" placeholder="ใส่ชื่อเพลงตรงนี้" required />
 
         <label class="check-row">
           <input type="checkbox" id="karaokeCheck" onchange="toggleSingerBox()" />
@@ -583,7 +583,7 @@
     <!-- หน้า 2: คิวเพลง -->
     <div id="viewQueue" class="card hidden">
       <div class="top-bar">
-        <h2>คิวเพลงทั้งหมด</h2>
+        <h2>Playlist (Queue)</h2>
         <span class="live-pill"><span class="dot"></span> Real-time</span>
       </div>
 
@@ -676,7 +676,7 @@
     function applyTheme(isDark) {
       document.body.classList.toggle("dark", isDark);
       const btn = document.getElementById("themeBtn");
-      if (btn) btn.textContent = isDark ? "☀️ โหมดสว่าง" : "🌙 โหมดมืด";
+      if (btn) btn.textContent = isDark ? "☀️ Light mode" : "🌙 Dark mode";
     }
 
     window.toggleTheme = function() {
@@ -756,11 +756,11 @@
       const singer = isKaraoke ? document.getElementById("singerInput").value.trim() : "-";
 
       if (!song) {
-        errBox.textContent = "กรุณากรอกชื่อเพลงก่อนส่งครับ";
+        errBox.textContent = "กรุณากรอกชื่อเพลงก่อนส่ง";
         return;
       }
       if (isKaraoke && !singer) {
-        errBox.textContent = "กรุณากรอกชื่อคนร้องครับ";
+        errBox.textContent = "กรุณากรอกชื่อคนร้อง";
         return;
       }
 
